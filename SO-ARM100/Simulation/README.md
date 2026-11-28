@@ -11,7 +11,7 @@ This folder contains simulation files for the **SO100** and **SO101**.
 
 ```bash
 rerun Simulation/SO100/so100.urdf
-````
+```
 
 ## SO101
 

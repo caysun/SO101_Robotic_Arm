@@ -1,4 +1,10 @@
-import sys, time, select, termios, tty
+"""Control individual SO-101 joints from the keyboard."""
+
+import select
+import sys
+import termios
+import time
+import tty
 
 from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
 
@@ -6,19 +12,24 @@ config = SO101FollowerConfig(port="/dev/ttyACM0", id="dave_arm", max_relative_ta
 robot = SO101Follower(config)
 robot.connect()
 
-JOINTS = ["shoulder_pan", "shoulder_lift", "elbow_flex",
-          "wrist_flex", "wrist_roll", "gripper"]
+JOINTS = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"]
 KEYMAP = {
-    "q": ("shoulder_pan", +1),  "a": ("shoulder_pan", -1),
-    "w": ("shoulder_lift", +1), "s": ("shoulder_lift", -1),
-    "e": ("elbow_flex", +1),    "d": ("elbow_flex", -1),
-    "r": ("wrist_flex", +1),    "f": ("wrist_flex", -1),
-    "t": ("wrist_roll", +1),    "g": ("wrist_roll", -1),
-    "y": ("gripper", +1),       "h": ("gripper", -1),
+    "q": ("shoulder_pan", +1),
+    "a": ("shoulder_pan", -1),
+    "w": ("shoulder_lift", +1),
+    "s": ("shoulder_lift", -1),
+    "e": ("elbow_flex", +1),
+    "d": ("elbow_flex", -1),
+    "r": ("wrist_flex", +1),
+    "f": ("wrist_flex", -1),
+    "t": ("wrist_roll", +1),
+    "g": ("wrist_roll", -1),
+    "y": ("gripper", +1),
+    "h": ("gripper", -1),
 }
 STEP = 1.0
-HOLD = 0.12          # seconds a key counts as "down" after its last event
-last_seen = {}       # key -> timestamp of last keypress event
+HOLD = 0.12  # seconds a key counts as "down" after its last event
+last_seen = {}  # key -> timestamp of last keypress event
 
 obs = robot.get_observation()
 target = {f"{j}.pos": obs[f"{j}.pos"] for j in JOINTS}

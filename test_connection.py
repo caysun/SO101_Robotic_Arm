@@ -1,3 +1,5 @@
+"""Check the SO-101 connection and print its current joint positions."""
+
 from lerobot.robots.so_follower import (
     SO101Follower,
     SO101FollowerConfig,
