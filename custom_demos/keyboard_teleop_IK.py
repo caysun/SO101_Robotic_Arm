@@ -39,21 +39,25 @@ for _ in range(200):
 q = np.array([obs[f"{j}.pos"] for j in IK_Joints], dtype=float)   # degrees
 wrist = np.array([LOCKED[j] for j in LOCKED_Joints], dtype=float)
 
-def fk(q3):
-    return kin.forward_kinematics(np.concatenate([q3, [q[3]], wrist]))[:3, 3]
+def fk(q4):
+    return kin.forward_kinematics(np.concatenate([q4, [q[3]], wrist]))[:3, 3]
 
-def jacobian(q3, eps_deg=0.5):
+""" T = kin.forward_kinematics(np.concatenate([q[:4], wrist]))
+p = T[:3, 3]
+print(p) """
+
+def jacobian(q4, eps_deg=0.5):
     """3x3 numeric Jacobian, meters per radian, wrist held fixed."""
-    base = fk(q3)
+    base = fk(q4)
     J = np.zeros((3, 3))
     for i in range(3):
-        dq = q3.copy(); dq[i] += eps_deg
+        dq = q4.copy(); dq[i] += eps_deg
         J[:, i] = (fk(dq) - base) / np.radians(eps_deg)
     return J
 
-def ik_step(q3, dx, lam=0.02, max_deg=3.0):
+def ik_step(q4, dx, lam=0.02, max_deg=3.0):
     """Damped least-squares: joint delta (deg) that moves the tip by dx (m)."""
-    J = jacobian(q3)
+    J = jacobian(q4)
     dq = J.T @ np.linalg.solve(J @ J.T + lam**2 * np.eye(3), dx)
     return np.clip(np.degrees(dq), -max_deg, max_deg)
 
@@ -68,7 +72,7 @@ KEYMAP = {
     "w":   np.array([+1.0, 0, 0]),
     "s":   np.array([-1.0, 0, 0]),
 }
-SPEED = 0.05         # m/s tip speed
+SPEED = 0.2         # m/s tip speed
 HZ = 30
 HOLD = 0.12          # seconds a key counts as "down" after its last event
 last_seen = {}
