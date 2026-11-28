@@ -4,7 +4,11 @@ import numpy as np
 from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
 from lerobot.model.kinematics import RobotKinematics  # pip install placo
 
-URDF = "/home/colin/SO-ARM100/Simulation/SO101/so101_new_calib.urdf"
+from pathlib import Path
+
+URDF = str(
+    Path.home() / "dev/SO101_Robotic_Arm/SO-ARM100/Simulation/SO101/so101_new_calib.urdf"
+)
 
 # use_degrees=True so joint values match the URDF's units
 config = SO101FollowerConfig(port="/dev/ttyACM0", id="dave_arm",
